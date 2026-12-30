@@ -58,10 +58,9 @@ public:
     /// RelayManager for the hello — it is the only part small enough to travel there.
     const char* GetDescription() const { return description_ ? description_ : ""; }
 
-    /// How this chip is clocked, and whether frequency scaling is on — e.g.
-    /// "160 MHz, scaling down to 40 MHz". Reported by `system info` and logged at
-    /// boot, because DFS is configured by startup code (CONFIG_PM_DFS_INIT_AUTO in
-    /// sdkconfig.defaults) and there is otherwise no evidence that it took.
+    /// How this chip is clocked: "160 MHz". A build that allows frequency scaling
+    /// (STRUX_ALLOW_CPU_SCALING) reports its bounds too, "160 MHz, scaling down to
+    /// 40 MHz". Reported by `system info` and logged at boot.
     void DescribeCpu(char* out, size_t maxLen);
 
 private:

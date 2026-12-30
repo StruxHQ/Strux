@@ -12,6 +12,15 @@
 #include "freertos/task.h"
 #include <cstring>
 
+// CPU frequency scaling makes a device that answers over Wi-Fi drop the packets it
+// receives, and looks like a bad radio or a bad power supply while doing it. It is off
+// in sdkconfig.defaults, and this refuses the board or fork that turns it back on.
+#if CONFIG_PM_ENABLE && !defined(STRUX_ALLOW_CPU_SCALING)
+#error "CONFIG_PM_ENABLE is on: the CPU would scale down while idle and drop Wi-Fi \
+packets. Remove it from the sdkconfig defaults. Define STRUX_ALLOW_CPU_SCALING only for a device with a \
+specific reason to save power, after measuring packet loss on it WITHOUT a USB cable."
+#endif
+
 SystemManager::SystemManager(StruxProvider& strux)
     : strux_(strux)
 {

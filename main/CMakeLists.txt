@@ -90,8 +90,8 @@ set(COMPONENT_REQUIRES
     spi_flash
     esp_driver_gpio
     mdns
-    # Only to report the DFS bounds in `system info` — the scaling itself is
-    # configured by startup code, see CONFIG_PM_ENABLE in sdkconfig.defaults.
+    # Only to report the clock bounds in `system info` when a build allows CPU
+    # scaling, which is off and refused by default - see SystemManager.cpp.
     esp_pm
     # The relay drives a WebSocket at the transport layer instead of through
     # esp_websocket_client — see RelaySocket.h for why. esp-tls comes with it for

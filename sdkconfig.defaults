@@ -30,29 +30,16 @@ CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=4096
 # OTA rollback — pairs with esp_ota_mark_app_valid_cancel_rollback() in main.cpp
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
-# Dynamic frequency scaling: the CPU drops to the XTAL frequency whenever no task
-# holds a power-management lock, which on a device waiting for a request is nearly
-# all the time. DFS_INIT_AUTO configures it from startup code — max = the default
-# CPU frequency, min = XTAL — so no call is needed here; a fork wanting other bounds
-# calls esp_pm_configure() and overrides them. `system info` reports what took.
+# CPU frequency scaling (CONFIG_PM_ENABLE + PM_DFS_INIT_AUTO): DELIBERATELY OFF, and a
+# build that has it on is refused: a stale sdkconfig by the drift guard, a line that turns
+# it on by SystemManager.cpp.
 #
-# WiFi holds an APB_FREQ_MAX lock (esp_wifi's "wifi" lock, released only by modem
-# sleep) and WIFI_PS_NONE — set deliberately, see WiFiInterface.cpp — never lets it
-# go. APB at 80 MHz needs the PLL, so with the radio up the floor is 80 MHz and not
-# the XTAL's 40; the 160 -> 80 step is still most of the saving, and the XTAL floor
-# applies while the radio is down between station rounds.
-#
-# The cost is a few microseconds of extra interrupt latency and coarser RTOS tick
-# timekeeping. The console is unaffected: esp_pm re-clocks the console UART off
-# REF_TICK/XTAL so its baud rate does not follow APB.
-#
-# NOT enabled: FREERTOS_USE_TICKLESS_IDLE. It reads like a free prerequisite for
-# light sleep and is not one — esp_pm's get_lowest_allowed_mode() never returns
-# PM_MODE_LIGHT_SLEEP while light_sleep_enable is false, so tickless idle without
-# light sleep buys nothing and still costs tick accuracy. The two go together, and
-# together they are a battery-powered fork's decision, not the template's.
-CONFIG_PM_ENABLE=y
-CONFIG_PM_DFS_INIT_AUTO=y
+# This was on until 2026-12-30. On an ESP32-C3 it makes a device that drops the packets
+# it receives: DPS50xx measured 45 % ICMP loss and a 3925 ms `system ping` with it, 0 %
+# and 72 ms without; a C3 SuperMini associated and never got a DHCP answer with it, and
+# had an address in 1.6 s without. It is easy to miss on the bench, because a USB host
+# on the C3's own port keeps the PLL running. See vanBassum/Strux#59.
+CONFIG_PM_ENABLE=n
 
 # lwIP socket budget, and the reason it cannot stay at IDF's default of 10.
 #
@@ -77,3 +64,8 @@ CONFIG_PM_DFS_INIT_AUTO=y
 # nothing for the relay's outbound socket, mDNS, SNTP or DHCP. A fork that adds a
 # second listener should read this before trusting the default again.
 CONFIG_LWIP_MAX_SOCKETS=16
+
+# mDNS's console CLI is off: nothing here registers esp_console commands, and from
+# espressif/mdns 1.15 the component refuses to configure when the CLI is on but the
+# console component is not in the build.
+CONFIG_MDNS_ENABLE_CONSOLE_CLI=n
