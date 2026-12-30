@@ -37,7 +37,7 @@ CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 # This was on until 2026-12-30. On an ESP32-C3 it makes a device that drops the packets
 # it receives: DPS50xx measured 45 % ICMP loss and a 3925 ms `system ping` with it, 0 %
 # and 72 ms without; a C3 SuperMini associated and never got a DHCP answer with it, and
-# had an address in 1.6 s without. It is easy to miss on the bench, because a USB host
+# had an address in 1.6 s without. The bench may not show it, because a USB host
 # on the C3's own port keeps the PLL running. See vanBassum/Strux#59.
 CONFIG_PM_ENABLE=n
 
